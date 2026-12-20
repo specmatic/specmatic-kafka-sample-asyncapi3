@@ -68,9 +68,11 @@ jobs:
 
     - name: Upload target jar for Docker
       uses: actions/upload-artifact@v6
+      if: ${{ github.ref == 'refs/heads/main' && inputs.orchestrator_run_suffix == '' }}
       with:
         name: jar
         path: build/libs/*.jar
+        retention-days: 3
 
     - name: Upload CTRF Report
       uses: actions/upload-artifact@v6
@@ -78,7 +80,7 @@ jobs:
       with:
         name: ctrf-report
         path: build/reports/specmatic/async/test/ctrf/*.json
-        retention-days: 5
+        retention-days: 3
 
     # Display CTRF test results
     - name: Publish Test Results
@@ -140,6 +142,8 @@ jobs:
 
     - name: Build and push Docker image (multi-platform)
       uses: docker/build-push-action@v6
+      env:
+        DOCKER_BUILD_RECORD_RETENTION_DAYS: "3"
       with:
         context: .
         push: true
